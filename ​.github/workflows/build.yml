@@ -10,27 +10,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: 'gradle'
+          distribution: temurin
+          java-version: "17"
 
-      - name: Grant execute permission for gradlew
+      - name: Set up Gradle
+        uses: gradle/gradle-build-action@v3
+
+      - name: Ensure gradlew exists and is executable
         run: |
           if [ ! -f ./gradlew ]; then
             gradle wrapper --gradle-version 8.9
           fi
           chmod +x gradlew
 
-      - name: Build Debug APK (for phone testing) & Release AAB (for Play Store)
+      - name: Build Debug APK and Release AAB
         run: ./gradlew assembleDebug bundleRelease
 
-      - name: Upload APK and AAB artifacts
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ColdChain-Monitor-Builds
